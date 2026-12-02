@@ -13,7 +13,7 @@ import threading
 cimport libzfs
 cimport zfs
 cimport nvpair
-from datetime import datetime
+from datetime import datetime, timezone
 from libc.errno cimport errno
 from libc.string cimport memset, strncpy
 from libc.stdlib cimport realloc
@@ -438,7 +438,7 @@ class DiffRecord(object):
         timestamp, cmd, typ, rest = raw.split(maxsplit=3)
         paths = rest.split('->', maxsplit=2)
         self.raw = raw
-        self.timestamp = datetime.utcfromtimestamp(float(timestamp))
+        self.timestamp = datetime.fromtimestamp(float(timestamp), timezone.utc)
         self.cmd = DiffRecordType(cmd)
         self.type = DiffFileType(typ)
         self.path = paths[0].strip()
@@ -2597,12 +2597,12 @@ IF HAVE_POOL_RAIDZ_EXPAND_STAT_T == 1:
         property start_time:
             def __get__(self):
                 if self.stats != NULL:
-                    return datetime.utcfromtimestamp(self.stats.pres_start_time)
+                    return datetime.fromtimestamp(self.stats.pres_start_time, timezone.utc)
 
         property end_time:
             def __get__(self):
                 if self.stats != NULL and self.state != ScanState.SCANNING:
-                    return datetime.utcfromtimestamp(self.stats.pres_end_time)
+                    return datetime.fromtimestamp(self.stats.pres_end_time, timezone.utc)
 
         property bytes_to_reflow:
             def __get__(self):
@@ -2693,12 +2693,12 @@ cdef class ZPoolScrub(object):
     property start_time:
         def __get__(self):
             if self.stats != NULL:
-                return datetime.utcfromtimestamp(self.stats.pss_start_time)
+                return datetime.fromtimestamp(self.stats.pss_start_time, timezone.utc)
 
     property end_time:
         def __get__(self):
             if self.stats != NULL and self.state != ScanState.SCANNING:
-                return datetime.utcfromtimestamp(self.stats.pss_end_time)
+                return datetime.fromtimestamp(self.stats.pss_end_time, timezone.utc)
 
     property bytes_to_scan:
         def __get__(self):
@@ -2744,7 +2744,7 @@ cdef class ZPoolScrub(object):
     property pause:
         def __get__(self):
             if self.state == ScanState.SCANNING and self.stats.pss_pass_scrub_pause != 0:
-                return datetime.utcfromtimestamp(self.stats.pss_pass_scrub_pause)
+                return datetime.fromtimestamp(self.stats.pss_pass_scrub_pause, timezone.utc)
 
     property errors:
         def __get__(self):
