@@ -1,5 +1,14 @@
 # Change Log
 
+## [ Unreleased ] - ReleaseDate
+
+### Fixed
+
+- Replaced deprecated `datetime.utcfromtimestamp` with
+  `datetime.fromtimestamp(..., timezone.utc)`. Returned timestamps are now
+  timezone-aware UTC datetimes.
+  ([#22](https://github.com/asomers/py-libzfs/pull/22))
+
 ## [ 2.0.2 ] - 2026-11-05
 
 ### Fixed
